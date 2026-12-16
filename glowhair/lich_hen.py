@@ -84,7 +84,7 @@ class LichHen:
             self.ds_hen.append(ma_khach)
         else:
             vi_tri = thao_tac[2]
-            self.ds_hen.insert(vi_tri, ma_khach)
+            self.ds_hen.pop(vi_tri)
 
         self._lich_su.push(thao_tac)
         return ma_khach
