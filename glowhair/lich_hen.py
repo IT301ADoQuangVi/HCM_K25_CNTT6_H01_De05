@@ -2,7 +2,7 @@
 
 
 class ArrayStack:
-    """Có sẵn. Ngăn xếp cài bằng list (thêm, lấy ở cuối list)."""
+    """Ngăn xếp cài bằng list (thêm, lấy ở cuối list)."""
 
     def __init__(self):
         self._items = []
@@ -26,45 +26,65 @@ class ArrayStack:
     def size(self):
         return len(self._items)
 
+    def clear(self):
+        self._items.clear()
+
 
 class LichHen:
     def __init__(self):
-        self.ds_hen = []              # mã khách theo thứ tự đặt trong lịch hẹn
-        self._lich_su = ArrayStack()   # các thao tác đã làm, thao tác gần nhất ở đỉnh
-        self._lam_lai = ArrayStack()   # Mục 4.4: các thao tác vừa hoàn tác, chờ làm lại
+        self.ds_hen = []
+        self._lich_su = ArrayStack()
+        self._lam_lai = ArrayStack()
 
     def dat_hen(self, ma_khach):
-        """Có sẵn phần đặt lịch (làm mẫu cho Mục 4.3): thêm mã khách vào cuối danh sách, ghi ("dat", ma_khach).
-        Dòng HOAN_THIEN bên dưới thuộc Mục 4.4: xoá hết các thao tác đang chờ làm lại."""
+        """Thêm mã khách vào cuối danh sách và ghi nhận thao tác đặt."""
         self.ds_hen.append(ma_khach)
         self._lich_su.push(("dat", ma_khach))
-        self.lam_lai.clear()
+        self._lam_lai.clear()
 
     def huy_hen(self, ma_khach):
-        """Huỷ lần xuất hiện đầu tiên của ma_khach, ghi ("huy", ma_khach, vi_tri), trả True.
-        Không có thì trả False, không ghi gì.
-        Mục 4.4: huỷ thành công thì xoá hết các thao tác đang chờ làm lại."""
-        if ma_khach not in self.ds_hen :
+        """Huỷ lần xuất hiện đầu tiên của mã khách. Không có thì trả False."""
+        if ma_khach not in self.ds_hen:
             return False
-        else :
-            vi_tri = self.ds_hen.index(ma_khach)
-            self._lich_su.push(("huy",ma_khach,vi_tri))
-            self.ds_hen.remove(ma_khach)
-            self.ds_hen._size -= 1
-        self.lam_lai.clear()
+
+        vi_tri = self.ds_hen.index(ma_khach)
+        self.ds_hen.pop(vi_tri)
+        self._lich_su.push(("huy", ma_khach, vi_tri))
+        self._lam_lai.clear()
+        return True
 
     def hoan_tac(self):
-        """Bỏ thao tác gần nhất, đưa danh sách về trạng thái trước thao tác đó, trả về mã khách.
-        Không có thao tác nào thì trả None.
-        Mục 4.4: đẩy bộ thao tác vừa bỏ vào _lam_lai."""
-        if self._lich_su.is_empty() :
+        """Hoàn tác thao tác gần nhất, đưa thao tác đó vào ngăn làm lại."""
+        if self._lich_su.is_empty():
             return None
-        else :
-            if self._lich_su.peak[1] == "dat" :
-                
+
+        thao_tac = self._lich_su.pop()
+        loai = thao_tac[0]
+        ma_khach = thao_tac[1]
+
+        if loai == "dat":
+            self.ds_hen.pop()
+        else:
+            vi_tri = thao_tac[2]
+            self.ds_hen.insert(vi_tri, ma_khach)
+
+        self._lam_lai.push(thao_tac)
+        return ma_khach
 
     def lam_lai(self):
-        """Mục 4.4. Làm lại thao tác ở đỉnh _lam_lai trực tiếp trên ds_hen (không gọi dat_hen, huy_hen),
-        đẩy chính bộ đó vào _lich_su một lần, trả về mã khách. _lam_lai rỗng thì trả None."""
-        # HOAN_THIEN
-        pass
+        """Làm lại thao tác vừa hoàn tác, không gọi dat_hen hoặc huy_hen."""
+        if self._lam_lai.is_empty():
+            return None
+
+        thao_tac = self._lam_lai.pop()
+        loai = thao_tac[0]
+        ma_khach = thao_tac[1]
+
+        if loai == "dat":
+            self.ds_hen.append(ma_khach)
+        else:
+            vi_tri = thao_tac[2]
+            self.ds_hen.insert(vi_tri, ma_khach)
+
+        self._lich_su.push(thao_tac)
+        return ma_khach
