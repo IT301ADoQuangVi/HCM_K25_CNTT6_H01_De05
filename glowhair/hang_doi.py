@@ -13,8 +13,8 @@ class Node:
 
 class LinkedQueue:
     def __init__(self):
-        self.head = None    # node đầu hàng (khách sắp được cắt tóc)
-        self.tail = None    # node cuối hàng (khách vừa đến)
+        self.head = None
+        self.tail = None
         self._size = 0
 
     def is_empty(self):
@@ -38,32 +38,59 @@ class LinkedQueue:
 
     def enqueue(self, value):
         """Thêm value vào cuối hàng trong O(1)."""
-        if self.head is None :
-            self.head = value
-        else :
-            self.tail.next = value
-            self.tail = self.tail.next
+        new_node = Node(value)
+
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+        else:
+            self.tail.next = new_node
+            self.tail = new_node
+
         self._size += 1
         return value
 
     def dequeue(self):
-        """Lấy và trả về giá trị ở đầu hàng trong O(1). Hàng rỗng báo IndexError("hàng đợi rỗng")
-        (gọi self.peek() hoặc chép dòng raise trong peek() đều được)."""
+        """Lấy và trả về giá trị ở đầu hàng trong O(1)."""
         if self.head is None:
             raise IndexError("hàng đợi rỗng")
-        else :
-            value = self.head.value
-            self.head = self.head.next
-            self.size -= 1
+
+        value = self.head.value
+        self.head = self.head.next
+        self._size -= 1
+
+        if self.head is None:
+            self.tail = None
+
         return value
-        
 
     def size(self):
         """Trả về số phần tử trong hàng, O(1)."""
         return self._size
 
     def roi_hang(self, value):
-        """PHA 2 (Mục 4.6). Khách có mã khách value rời hàng: bỏ node đầu tiên có giá trị value.
-        Có thì trả True, không có thì trả False và hàng giữ nguyên."""
-        # PHA_2
-        pass
+        """Bỏ node đầu tiên có giá trị value. Có thì trả True, không có thì trả False."""
+        current = self.head
+        previous = None
+
+        while current is not None:
+            if current.value == value:
+                if previous is None:
+                    self.head = current.next
+                else:
+                    previous.next = current.next
+
+                if current is self.tail:
+                    self.tail = previous
+
+                self._size -= 1
+
+                if self.head is None:
+                    self.tail = None
+
+                return True
+
+            previous = current
+            current = current.next
+
+        return False
