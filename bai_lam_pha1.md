@@ -50,8 +50,8 @@ return la_doi_xung(ma[1:-1])
 
 ### Tên lỗi Python báo
 
-Không có thông báo lỗi Python cụ thể nếu đầu vào là chuỗi rỗng; hàm trả về None do thiếu trường hợp cơ sở cho chuỗi rỗng. Đây là lỗi logic.
+`IndexError: string index out of range`
 
 ### Nguyên nhân
 
-Hàm chỉ xử lý chuỗi có độ dài 1. Khi chuỗi có độ dài 0, hàm không trả về kết quả True/False. Cần dùng điều kiện `len(ma) <= 1`.
+Khi chuỗi rỗng, điều kiện `len(ma) == 1` sai nhưng hàm vẫn truy cập `ma[0]` và `ma[-1]`. Cần dùng điều kiện cơ sở `len(ma) <= 1` để xử lý cả chuỗi rỗng và chuỗi có một ký tự.
